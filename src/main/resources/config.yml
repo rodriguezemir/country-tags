@@ -11,3 +11,7 @@ permission:
   # When disabled, the tag is shown to everyone.
   enabled: true
   node: "countrytags.tag.show"
+
+head:
+  # Whether the outer layer ("hat") of the skin renders on the %countrytags_head% placeholder.
+  hat: true
