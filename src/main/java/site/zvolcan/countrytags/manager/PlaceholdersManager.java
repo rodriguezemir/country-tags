@@ -1,12 +1,12 @@
 package site.zvolcan.countrytags.manager;
 
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
+import net.kyori.adventure.key.Key;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import site.zvolcan.countrytags.data.Country;
 import site.zvolcan.countrytags.data.PlayerData;
 
 public class PlaceholdersManager extends PlaceholderExpansion {
@@ -78,15 +78,29 @@ public class PlaceholdersManager extends PlaceholderExpansion {
     }
 
     private String resolveHead(OfflinePlayer player, PlayerData playerData) {
+        String argument = resolveHeadArgument(player, playerData);
+        if (configManager.isHeadHatEnabled()) {
+            return "<head:" + argument + ">";
+        }
+        return "<head:" + argument + ":false>";
+    }
+
+    private String resolveHeadArgument(OfflinePlayer player, PlayerData playerData) {
         if (playerData != null && playerData.hasCountry()) {
-            Country country = playerData.getCountry();
-            if (!country.getSkinUrl().isEmpty()) {
-                return "<head:" + country.getSkinUrl() + ">";
+            String skin = playerData.getCountry().getSkinUrl();
+            if (isTexturePath(skin)) {
+                return skin;
             }
         }
+        return player.getUniqueId().toString();
+    }
 
-        String name = player.getName();
-        return name != null ? "<head:" + name + ">" : "";
+    // The head tag's texture argument is a namespaced key resolved against the resource pack's
+    // textures folder (e.g. "entity/player/wide/steve"), not an arbitrary URL. Country skin
+    // values that are full texture URLs (e.g. "http://textures.minecraft.net/...") cannot be
+    // rendered this way, so they are rejected here and the player's own head is used instead.
+    private boolean isTexturePath(String skin) {
+        return !skin.isEmpty() && !skin.contains("://") && Key.parseable(skin);
     }
 
 }

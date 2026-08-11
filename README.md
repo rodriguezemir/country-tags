@@ -24,7 +24,7 @@ CountryTags detecta el país de cada jugador a partir de su IP y expone esa info
 | Placeholder | Descripción |
 |---|---|
 | `%countrytags_tag%` | Devuelve el tag del país (o el tag personalizado del jugador) como texto normal. |
-| `%countrytags_head%` | Devuelve el tag en formato `<head:...>` para mostrar la cabeza/bandera del país. |
+| `%countrytags_head%` | Devuelve el tag en formato `<head:...>` para mostrar la cabeza del jugador. Si el país tiene una textura compatible con el resource pack del servidor, se usa esa; en caso contrario, se usa la propia cabeza del jugador (el tag `<head>` no admite URLs de textura arbitrarias, solo nombre, UUID o una ruta de textura del resource pack). |
 
 Ambos placeholders respetan el permiso configurado: si el jugador no lo tiene, devuelven una cadena vacía.
 
@@ -40,6 +40,10 @@ permission:
   # Si está en true, el tag solo se muestra a jugadores con el permiso indicado.
   enabled: true
   node: "countrytags.tag.show"
+
+head:
+  # Si la capa exterior ("hat") de la piel se dibuja en el placeholder %countrytags_head%.
+  hat: true
 ```
 
 ## Permisos

@@ -307,12 +307,21 @@ public enum Country {
     private final String countryCode;
     private final String tag;
     private final String skinUrl;
+    private final String emoji;
 
     Country(String name, String countryCode, String tag, String skinUrl) {
         this.name = name;
         this.countryCode = countryCode;
         this.tag = tag;
         this.skinUrl = skinUrl;
+        this.emoji = toFlagEmoji(countryCode);
+    }
+
+    private static String toFlagEmoji(String countryCode) {
+        String code = countryCode.toUpperCase();
+        int first = Character.codePointAt(code, 0) - 'A' + 0x1F1E6;
+        int second = Character.codePointAt(code, 1) - 'A' + 0x1F1E6;
+        return new String(Character.toChars(first)) + new String(Character.toChars(second));
     }
 
     public String getName() {
@@ -329,6 +338,10 @@ public enum Country {
 
     public String getSkinUrl() {
         return skinUrl;
+    }
+
+    public String getEmoji() {
+        return emoji;
     }
 
     public static Optional<Country> fromCode(String countryCode) {
