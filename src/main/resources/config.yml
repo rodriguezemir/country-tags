@@ -13,5 +13,5 @@ permission:
   node: "countrytags.tag.show"
 
 head:
-  # Whether the outer layer ("hat") of the skin renders on the %countrytags_head% placeholder.
+  # Whether the outer layer ("hat") of the flag skin is drawn when the head component is built.
   hat: true

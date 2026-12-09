@@ -1,24 +1,27 @@
 package site.zvolcan.countrytags.manager;
 
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
-import net.kyori.adventure.key.Key;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import site.zvolcan.countrytags.data.PlayerData;
+import site.zvolcan.countrytags.util.FlagGlyph;
 
 public class PlaceholdersManager extends PlaceholderExpansion {
 
     private final JavaPlugin plugin;
     private final PlayerManager playerManager;
     private final ConfigManager configManager;
+    private final FlagHeadRegistry flagHeadRegistry;
 
-    public PlaceholdersManager(JavaPlugin plugin, PlayerManager playerManager, ConfigManager configManager) {
+    public PlaceholdersManager(JavaPlugin plugin, PlayerManager playerManager, ConfigManager configManager,
+                               FlagHeadRegistry flagHeadRegistry) {
         this.plugin = plugin;
         this.playerManager = playerManager;
         this.configManager = configManager;
+        this.flagHeadRegistry = flagHeadRegistry;
     }
 
     @Override
@@ -51,7 +54,7 @@ public class PlaceholdersManager extends PlaceholderExpansion {
 
         return switch (params.toLowerCase()) {
             case "tag" -> resolveTag(playerData);
-            case "head" -> resolveHead(player, playerData);
+            case "head" -> resolveHead(playerData);
             default -> null;
         };
     }
@@ -77,30 +80,15 @@ public class PlaceholdersManager extends PlaceholderExpansion {
         return "";
     }
 
-    private String resolveHead(OfflinePlayer player, PlayerData playerData) {
-        String argument = resolveHeadArgument(player, playerData);
-        if (configManager.isHeadHatEnabled()) {
-            return "<head:" + argument + ">";
+    private String resolveHead(PlayerData playerData) {
+        if (playerData == null || !playerData.hasCountry()) {
+            return "";
         }
-        return "<head:" + argument + ":false>";
-    }
-
-    private String resolveHeadArgument(OfflinePlayer player, PlayerData playerData) {
-        if (playerData != null && playerData.hasCountry()) {
-            String skin = playerData.getCountry().getSkinUrl();
-            if (isTexturePath(skin)) {
-                return skin;
-            }
+        String countryCode = playerData.getCountry().getCountryCode();
+        if (!flagHeadRegistry.hasHead(countryCode)) {
+            return "";
         }
-        return player.getUniqueId().toString();
-    }
-
-    // The head tag's texture argument is a namespaced key resolved against the resource pack's
-    // textures folder (e.g. "entity/player/wide/steve"), not an arbitrary URL. Country skin
-    // values that are full texture URLs (e.g. "http://textures.minecraft.net/...") cannot be
-    // rendered this way, so they are rejected here and the player's own head is used instead.
-    private boolean isTexturePath(String skin) {
-        return !skin.isEmpty() && !skin.contains("://") && Key.parseable(skin);
+        return FlagGlyph.encode(countryCode).map(String::valueOf).orElse("");
     }
 
 }
